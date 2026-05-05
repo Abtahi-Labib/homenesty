@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeNesty — House Rental Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/public/styel.css/styel.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">Home<span>Nesty</span></div>
+  <div class="nav-links">
+    <a href="#" onclick="scrollToListings()">Browse Houses</a>
+    <a href="#" onclick="openAddProperty()">List a Property</a>
+    <a href="#">About</a>
+  </div>
+  <div class="nav-actions" id="navActions">
+    <button class="btn btn-outline" onclick="openAuth('login')">Log In</button>
+    <button class="btn btn-primary" onclick="openAuth('register')">Sign Up</button>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <h1>Find Your Perfect<br><span>Rental Home</span> in Bangladesh</h1>
+  <p>Browse verified rental listings across Dhaka, Chittagong, Sylhet and more. Connect directly with landlords — no middleman.</p>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by location, area, or keyword..." onkeydown="if(event.key==='Enter')handleSearch()" />
+    <button onclick="handleSearch()">Search</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><strong id="totalCount">0</strong><small>Listings</small></div>
+    <div class="stat"><strong>4</strong><small>Categories</small></div>
+    <div class="stat"><strong>24/7</strong><small>Support</small></div>
+  </div>
+</section>
+
+<!-- FILTERS + LISTINGS -->
+<div class="section-header" id="listings-section">
+  <h2>Available Properties</h2>
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterBy('all', this)">All</button>
+    <button class="filter-btn" onclick="filterBy('student', this)">Student</button>
+    <button class="filter-btn" onclick="filterBy('family', this)">Family</button>
+    <button class="filter-btn" onclick="filterBy('bachelor', this)">Bachelor</button>
+    <button class="filter-btn" onclick="filterBy('jobholder', this)">Job Holder</button>
+  </div>
+</div>
+
+<div class="listings" id="listingsGrid"></div>
+
+<!-- Toast Notifications -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Floating Add Button -->
+<button class="fab" title="Add New Property" onclick="openAddProperty()">+</button>
+
+<!-- ADD PROPERTY MODAL -->
+<div class="modal-bg" id="addModal" onclick="closeIfBg(event, 'addModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>List a New Property</h2>
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section-title">Property Details</div>
+      <div class="form-group">
+        <label>Property Title *</label>
+        <input type="text" id="title" placeholder="e.g. Spacious 3-room flat in Mirpur" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Location / Area *</label>
+          <input type="text" id="location" placeholder="e.g. Mirpur-10, Dhaka" />
+        </div>
+        <div class="form-group">
+          <label>Monthly Rent (৳) *</label>
+          <input type="number" id="rent" placeholder="e.g. 12000" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Number of Rooms</label>
+          <input type="number" id="rooms" placeholder="e.g. 3" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Suitable For *</label>
+          <select id="category">
+            <option value="">-- Select category --</option>
+            <option value="student">Student</option>
+            <option value="family">Family</option>
+            <option value="bachelor">Bachelor</option>
+            <option value="jobholder">Job Holder</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="description" placeholder="Describe the property: facilities, nearby amenities, utilities included..."></textarea>
+      </div>
+      <div class="form-section-title">Landlord Information</div>
+      <div class="form-group">
+        <label>Your Name *</label>
+        <input type="text" id="landlordName" placeholder="Full name" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="landlordPhone" placeholder="01XXXXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="landlordEmail" placeholder="example@email.com" />
+        </div>
+      </div>
+      <div class="form-section-title">Location & Map</div>
+      <div class="form-group">
+        <label>Google Maps Link</label>
+        <input type="url" id="mapLink" placeholder="https://maps.google.com/..." />
+      </div>
+      <button class="btn btn-success" id="submitPropertyBtn" onclick="addProperty()">Publish Property Listing</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROPERTY DETAIL MODAL -->
+<div class="modal-bg" id="detailModal" onclick="closeIfBg(event, 'detailModal')">
+  <div class="modal">
+    <div class="detail-hero">
+      <div class="icon" id="detailIcon">🏠</div>
+      <h2 id="detailTitle"></h2>
+      <div class="detail-price" id="detailPrice"></div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-grid">
+        <div class="detail-item">
+          <div class="label">Location</div>
+          <div class="value" id="detailLocation"></div>
+        </div>
+        <div class="detail-item">
+          <div class="label">Rooms</div>
+          <div class="value" id="detailRooms"></div>
+        </div>
+        <div class="detail-item">
+          <div class="label">Category</div>
+          <div class="value" id="detailCategory"></div>
+        </div>
+        <div class="detail-item">
+          <div class="label">Status</div>
+          <div class="value" style="color:var(--success)">✅ Available</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label style="font-size:0.82rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Description</label>
+        <p id="detailDesc" style="font-size:0.95rem;color:var(--text);margin-top:0.3rem;line-height:1.6;"></p>
+      </div>
+      <div class="landlord-section">
+        <h4>🧑 Landlord Contact</h4>
+        <div class="landlord-row">📱 <span id="detailPhone"></span></div>
+        <div class="landlord-row">📧 <span id="detailEmail"></span></div>
+        <div class="landlord-row">👤 <span id="detailLandlord"></span></div>
+      </div>
+      <a class="map-link" id="detailMapLink" href="#" target="_blank" rel="noopener">📍 View on Google Maps</a>
+      <br><br>
+      <button onclick="closeModal('detailModal')" style="width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:0.65rem;cursor:pointer;font-family:'Hind Siliguri',sans-serif;font-weight:700;color:var(--text-muted);">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-bg" id="authModal" onclick="closeIfBg(event, 'authModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Welcome to HomeNesty</h2>
+      <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" onclick="switchAuth('login')">Log In</button>
+      <button class="auth-tab" id="registerTab" onclick="switchAuth('register')">Sign Up</button>
+    </div>
+    <div class="modal-body">
+      <!-- LOGIN -->
+      <div class="auth-panel active" id="loginPanel">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label>Login As</label>
+          <select id="loginRole">
+            <option value="tenant">Tenant</option>
+            <option value="landlord">Landlord</option>
+          </select>
+        </div>
+        <button class="btn btn-success" onclick="handleLogin()">Log In</button>
+        <p style="text-align:center;margin-top:1rem;font-size:0.88rem;color:var(--text-muted);">
+          Don't have an account? <a href="#" onclick="switchAuth('register')" style="color:var(--primary);font-weight:700;">Sign Up</a>
+        </p>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-panel" id="registerPanel">
+        <div id="registerStep1">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="regName" placeholder="Your full name" />
+            </div>
+            <div class="form-group">
+              <label>User Role *</label>
+              <select id="regRole">
+                <option value="tenant">Tenant</option>
+                <option value="landlord">Landlord</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="regEmail" placeholder="your@email.com" />
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="regPhone" placeholder="01XXXXXXXXX" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Password *</label>
+              <input type="password" id="regPass" placeholder="Minimum 6 characters" />
+            </div>
+            <div class="form-group">
+              <label>Confirm Password *</label>
+              <input type="password" id="regPass2" placeholder="Re-enter password" />
+            </div>
+          </div>
+          <button class="btn btn-success" onclick="handleRegister()">Create Account &amp; Verify</button>
+        </div>
+        <div id="registerStep2" style="display:none">
+          <div class="verify-box">
+            <strong>📧 Email Verification Sent!</strong>
+            A verification link has been sent to <span id="verifyEmailDisplay"></span>.
+          </div>
+          <div class="verify-box" style="background:#FFF8EC;color:#854F0B;margin-top:0.5rem;">
+            <strong>📱 OTP Sent to Your Phone</strong>
+            Enter the 6-digit OTP sent to verify your identity.
+            <br><small id="devOtpHint" style="display:none;font-weight:700;margin-top:4px;"></small>
+          </div>
+          <div class="form-group" style="margin-top:1rem;">
+            <label>Enter OTP *</label>
+            <div class="otp-row">
+              <input type="text" id="otpInput" maxlength="6" placeholder="– – – – – –" />
+              <button onclick="resendOTP()">Resend OTP</button>
+            </div>
+          </div>
+          <button class="btn btn-success" onclick="verifyOTP()">Verify &amp; Complete Registration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>&copy; 2025 <strong>HomeNesty</strong> — House Rental Management System. Built with Node.js, Express &amp; MongoDB.</p>
+  <strong>CST Group C</strong>
+</footer>
+
+<script src="/public/app.js"></script>
+</body>
+</html>
